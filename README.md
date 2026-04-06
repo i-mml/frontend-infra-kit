@@ -1,39 +1,94 @@
 # Frontend Infrastructure Toolkit
 
-A production-grade Next.js starter focused on frontend infrastructure for large-scale dashboard products.
+Production-grade frontend infrastructure for scalable dashboard systems.
 
-## Project Overview
+[![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Realtime-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![TanStack Query](https://img.shields.io/badge/TanStack%20Query-Data%20Layer-FF4154?logo=react-query&logoColor=white)](https://tanstack.com/query)
+[![Storybook](https://img.shields.io/badge/Storybook-Design%20System-FF4785?logo=storybook&logoColor=white)](https://storybook.js.org/)
 
-Most dashboard projects fail due to inconsistent architecture: auth logic spread across pages, weak RBAC, duplicated API hooks, and no feature governance.
+---
 
-Frontend Infrastructure Toolkit solves this by providing a reusable infrastructure layer with strict boundaries (`core`, `shared`, `modules`) and a demo app showing real-world patterns.
+## Why This Project Exists
 
-Best for teams building internal/admin dashboards, B2B SaaS control panels, and plugin-oriented frontend platforms.
+Most dashboard codebases become hard to scale because core concerns are mixed into feature pages:
 
-## Features
+- auth is duplicated in multiple screens
+- permission logic is inconsistent
+- API calls are ad-hoc and hard to cache/retry correctly
+- feature flags and plugin onboarding are afterthoughts
 
-- Supabase auth integration (session persistence + route protection)
-- RBAC with permission-aware rendering and route guards
-- Centralized data layer with React Query abstractions (`useApiQuery`, `useApiMutation`)
-- Feature flag system with runtime hydration
-- Global error handling (error boundary + error normalization + toasts)
-- Dashboard shell (sidebar + topbar + dynamic plugin navigation)
-- Plugin architecture for module registration (analytics, user management)
-- Typed design system primitives with Storybook stories
-- Package-style exports (`src/packages/core`, `src/packages/ui`, `src/packages/hooks`)
-- Vitest unit tests for core utilities
+**Frontend Infrastructure Toolkit** addresses this by acting like an internal framework:
+
+- clear architectural boundaries
+- reusable core primitives
+- plugin-ready module system
+- production-focused defaults for DX, quality, and extensibility
+
+This repository is intentionally built to be **recruiter-friendly** and representative of how large SaaS dashboard teams structure frontend systems.
+
+---
+
+## What You Get
+
+- **Authentication Foundation**
+  - Supabase auth client/server integration
+  - session persistence
+  - protected route middleware
+  - ergonomic hooks: `useAuth()`, `useUser()`
+- **RBAC System**
+  - roles: `admin`, `manager`, `user`
+  - permission map and checks
+  - route/UI protection via permissions
+  - hook: `usePermission(permission)`
+- **Data Access Layer**
+  - centralized API client
+  - normalized error strategy
+  - React Query abstraction hooks
+  - retry, cache, and stale-time defaults
+- **Feature Flags**
+  - static + runtime hydration pattern
+  - hook: `useFeatureFlag("flag_name")`
+- **Global Error Handling**
+  - app-level error boundary
+  - normalized error model
+  - pluggable logger
+  - toast-driven mutation failure feedback
+- **Dashboard Infrastructure**
+  - responsive shell (`Sidebar` + `Topbar`)
+  - dynamic plugin navigation
+  - modular page composition
+- **Plugin Architecture**
+  - typed plugin contract (`routes`, `permissions`, `component`)
+  - registry-based dynamic module loading
+  - example plugins: Analytics + User Management
+- **Design System + Storybook**
+  - typed UI primitives (`Button`, `Input`, `Modal`, `Table`)
+  - stories included for each core component
+- **Package-Oriented Exports**
+  - `src/packages/core`
+  - `src/packages/ui`
+  - `src/packages/hooks`
+- **Engineering Quality**
+  - strict TypeScript
+  - ESLint + Prettier
+  - unit tests with Vitest
+  - absolute imports
+
+---
 
 ## Architecture
 
 ```txt
 /src
-  /app
-  /modules
+  /app                      # Next.js routes and composition
+  /modules                  # Pluggable business modules
   /shared
-    /components
-    /hooks
-    /utils
-  /core
+    /components             # Reusable UI and layout components
+    /hooks                  # Shared hooks
+    /utils                  # Utilities
+  /core                     # Infrastructure layer
     /auth
     /api
     /rbac
@@ -41,44 +96,109 @@ Best for teams building internal/admin dashboards, B2B SaaS control panels, and 
     /errors
 ```
 
-### Design Decisions
+### Architecture Principles
 
-- `core`: infrastructure logic (auth, API, RBAC, feature flags, error system)
-- `shared`: reusable UI/hooks/utilities used by app and modules
-- `modules`: independently pluggable features registering routes + permissions
-- `app`: composition layer powered by Next.js App Router
-- `packages`: simulated publishable internal package surface
+- **Separation of concerns**: core infra stays independent from feature pages.
+- **Composable modules**: plugins register capability rather than hardcoding routes everywhere.
+- **Predictable data flow**: API + query behavior is centralized, not reinvented per page.
+- **Scalable UI strategy**: shared design primitives prevent divergent component patterns.
 
-## Getting Started
+---
+
+## Demo Application
+
+This repository includes a working dashboard demo that exercises the toolkit:
+
+- Login flow with Supabase-ready auth wiring
+- Protected routes via middleware
+- Admin page with permission checks
+- Plugin routes:
+  - `/dashboard/analytics`
+  - `/dashboard/users`
+- Runtime feature-flag hydration from `/api/feature-flags`
+
+For role simulation in demo mode, email naming convention is used:
+
+- email containing `admin` -> `admin`
+- email containing `manager` -> `manager`
+- otherwise -> `user`
+
+---
+
+## Quick Start
+
+### 1) Install
 
 ```bash
 npm install
+```
+
+### 2) Configure environment
+
+```bash
 cp .env.example .env.local
+```
+
+Set values in `.env.local`:
+
+```env
+NEXT_PUBLIC_APP_NAME=Frontend Infrastructure Toolkit
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+NEXT_PUBLIC_API_BASE_URL=
+```
+
+### 3) Run locally
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open [http://localhost:3000](http://localhost:3000).
+
+---
 
 ## Usage Examples
 
-### Auth
+### Auth Hooks
 
 ```tsx
 import { useAuth, useUser } from "@/packages/core";
 
-const { signIn, signOut } = useAuth();
-const user = useUser();
+export function SessionActions() {
+  const { signIn, signOut } = useAuth();
+  const user = useUser();
+
+  return (
+    <div>
+      <p>{user?.email}</p>
+      <button onClick={() => void signOut()}>Sign out</button>
+    </div>
+  );
+}
 ```
 
-### API Calls
+### Query Abstraction
 
 ```tsx
 import { useApiQuery } from "@/packages/core";
 
-const query = useApiQuery({
+const flagsQuery = useApiQuery({
   queryKey: ["feature-flags"],
   queryFn: () => fetch("/api/feature-flags").then((r) => r.json()),
 });
+```
+
+### Permission-Aware Rendering
+
+```tsx
+import { usePermission } from "@/packages/core";
+
+export function AdminOnlySection() {
+  const canViewAdmin = usePermission("admin:view");
+  if (!canViewAdmin) return null;
+  return <section>Admin content</section>;
+}
 ```
 
 ### Feature Flags
@@ -86,19 +206,39 @@ const query = useApiQuery({
 ```tsx
 import { useFeatureFlag } from "@/packages/core";
 
-const enabled = useFeatureFlag("analytics_plugin");
+const analyticsEnabled = useFeatureFlag("analytics_plugin");
 ```
+
+---
+
+## Scripts
+
+- `npm run dev` - start local development server
+- `npm run build` - build for production
+- `npm run start` - start production server
+- `npm run lint` - run ESLint
+- `npm run test` - run unit tests
+- `npm run test:watch` - run tests in watch mode
+- `npm run storybook` - run Storybook
+- `npm run build-storybook` - build static Storybook
+- `npm run format` - check formatting
+- `npm run format:write` - apply formatting
+
+---
 
 ## Screenshots / Demo
 
-- Dashboard overview: _placeholder_
-- Admin panel: _placeholder_
-- Storybook UI catalog: _placeholder_
+- Dashboard Overview - _placeholder_
+- Role-Based Admin Access - _placeholder_
+- Plugin Pages (Analytics, User Management) - _placeholder_
+- Storybook UI Catalog - _placeholder_
+
+---
 
 ## Tech Stack
 
-- Next.js App Router
-- TypeScript (strict)
+- Next.js (App Router)
+- TypeScript (strict mode)
 - React
 - Supabase
 - TailwindCSS
@@ -106,19 +246,32 @@ const enabled = useFeatureFlag("analytics_plugin");
 - Zustand
 - Storybook
 - Vitest
+- ESLint + Prettier
 
-## Scripts
+---
 
-- `npm run dev`: start local app
-- `npm run build`: production build
-- `npm run lint`: lint code
-- `npm run test`: run unit tests
-- `npm run storybook`: run Storybook
+## Recruiter Highlights
 
-## Future Improvements
+If you are reviewing this project for hiring:
 
-- Server-side role sync from Supabase profile table
-- Audit logging adapter integrations (Sentry/Datadog)
-- Dynamic plugin loading from remote manifests
-- E2E tests with Playwright
-- Monorepo package extraction with Turborepo
+- demonstrates architecture thinking beyond single-page implementation
+- shows practical trade-offs between speed (demo role mapping) and scalability (typed core systems)
+- reflects real enterprise concerns: auth, RBAC, governance, pluginability, DX
+- includes test coverage and documentation quality expected in production teams
+
+---
+
+## Roadmap
+
+- Supabase profile table + server-validated role resolution
+- OAuth providers and MFA flows
+- observability adapters (Sentry, Datadog)
+- remote plugin manifests and lazy-loaded module federation strategy
+- Playwright end-to-end suite
+- monorepo extraction (Turborepo + publishable packages)
+
+---
+
+## License
+
+MIT (recommended for open-source distribution).

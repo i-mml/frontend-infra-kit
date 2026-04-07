@@ -1,4 +1,4 @@
-# Frontend Infrastructure Toolkit
+# Saas Dashboard Platform
 
 Production-grade frontend infrastructure for scalable dashboard systems.
 
@@ -270,8 +270,3 @@ If you are reviewing this project for hiring:
 - Playwright end-to-end suite
 - monorepo extraction (Turborepo + publishable packages)
 
----
-
-## License
-
-MIT (recommended for open-source distribution).
